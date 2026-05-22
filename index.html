@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Copa 2026 — Figurinhas</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#f59e0b">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Copa 2026">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface2: #273549;
+      --border: #334155;
+      --gold: #f59e0b;
+      --green: #22c55e;
+      --green-dk: #16a34a;
+      --orange: #f97316;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --dim: #64748b;
+      --red: #ef4444;
+      --r: 10px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    .sticky-top { position: sticky; top: 0; z-index: 200; }
+
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1a3460 50%, #0f172a 100%);
+      border-bottom: 2px solid var(--gold);
+      padding: 0.7rem 1.25rem;
+    }
+    .hdr { max-width: 1400px; margin: 0 auto; display: flex; align-items: center; gap: 1.25rem; }
+    .logo { display: flex; align-items: center; gap: 0.6rem; flex-shrink: 0; }
+    .logo-emoji { font-size: 1.8rem; }
+    .logo-text h1 { font-size: 1.1rem; font-weight: 800; color: var(--gold); line-height: 1.1; }
+    .logo-text small { font-size: 0.62rem; color: var(--muted); text-transform: uppercase; letter-spacing: .07em; }
+    .overall { flex: 1; min-width: 0; }
+    .prog-meta { display: flex; justify-content: space-between; margin-bottom: 4px; }
+    .prog-label { font-size: 0.67rem; color: var(--dim); text-transform: uppercase; letter-spacing: .06em; }
+    .prog-val { font-size: 0.72rem; font-weight: 700; color: var(--gold); }
+    .prog-bar { height: 6px; background: var(--border); border-radius: 99px; overflow: hidden; }
+    .prog-fill { height: 100%; background: linear-gradient(90deg, var(--green), var(--gold)); border-radius: 99px; transition: width .4s ease; }
+
+    nav { background: var(--surface); border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    nav::-webkit-scrollbar { display: none; }
+    .nav-inner { max-width: 1400px; margin: 0 auto; display: flex; gap: .3rem; padding: .45rem 1rem; white-space: nowrap; }
+    .tab { padding: .32rem .75rem; background: transparent; border: 1px solid var(--border); color: var(--muted); border-radius: 99px; cursor: pointer; font-size: .72rem; font-weight: 600; transition: all .15s; }
+    .tab:hover { border-color: var(--gold); color: var(--gold); }
+    .tab.active { background: var(--gold); border-color: var(--gold); color: #000; }
+
+    main { max-width: 1400px; margin: 0 auto; padding: 1.2rem 1rem 6rem; }
+
+    .group-section { margin-bottom: 2rem; }
+    .group-heading { display: flex; align-items: center; gap: .7rem; margin-bottom: .85rem; padding-bottom: .55rem; border-bottom: 1px solid var(--border); }
+    .group-badge { width: 32px; height: 32px; background: var(--gold); color: #000; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: .85rem; flex-shrink: 0; }
+    .group-name { font-weight: 700; font-size: .95rem; }
+    .group-stats { margin-left: auto; font-size: .72rem; color: var(--muted); }
+
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: .85rem; }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); overflow: hidden; transition: border-color .2s; }
+    .card:hover { border-color: #4a6fa5; }
+    .card.complete { border-color: var(--green-dk) !important; }
+    .card-head { background: var(--surface2); padding: .55rem .85rem; display: flex; align-items: center; gap: .5rem; }
+    .flag { font-size: 1.25rem; line-height: 1; flex-shrink: 0; }
+    .card-name { flex: 1; font-weight: 600; font-size: .82rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .card-count { font-size: .72rem; color: var(--muted); font-weight: 600; flex-shrink: 0; }
+    .card-count.done { color: var(--green); }
+    .mini-bar { height: 3px; background: var(--border); }
+    .mini-bar-fill { height: 100%; background: var(--green-dk); transition: width .3s ease; }
+
+    .sticker-grid { padding: .6rem; display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
+    .sticker-grid.wide { grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); }
+
+    .s {
+      aspect-ratio: 1; border: none; border-radius: 5px; cursor: pointer;
+      font-size: .46rem; font-weight: 700; line-height: 1.1; word-break: break-all;
+      padding: 2px; display: flex; align-items: center; justify-content: center; text-align: center;
+      transition: transform .1s, box-shadow .1s; -webkit-tap-highlight-color: transparent; user-select: none;
+    }
+    .s:active { transform: scale(.85); }
+    .s.missing { background: rgba(255,255,255,.05); color: var(--dim); border: 1px solid var(--border); }
+    .s.have { background: var(--green-dk); color: #fff; box-shadow: 0 0 6px rgba(34,197,94,.3); }
+    .s.dup { background: var(--orange); color: #fff; box-shadow: 0 0 6px rgba(249,115,22,.3); }
+
+    @keyframes pop { 0%{transform:scale(1)} 50%{transform:scale(1.06)} 100%{transform:scale(1)} }
+    .card.complete .card-head { animation: pop .35s ease; }
+
+    .footer-bar { position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top: 1px solid var(--border); padding: .55rem 1.25rem; z-index: 200; }
+    .footer-inner { max-width: 1400px; margin: 0 auto; display: flex; align-items: center; gap: .85rem; flex-wrap: wrap; }
+    .legend { display: flex; gap: .7rem; align-items: center; }
+    .leg { display: flex; align-items: center; gap: .28rem; font-size: .7rem; color: var(--muted); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; }
+    .dot.have { background: var(--green); }
+    .dot.dup { background: var(--orange); }
+    .dot.missing { background: var(--dim); }
+    .hint { font-size: .62rem; color: var(--dim); display: none; }
+    @media (min-width: 600px) { .hint { display: block; } }
+    .btn-reset { padding: .28rem .65rem; background: transparent; border: 1px solid var(--red); color: var(--red); border-radius: 6px; cursor: pointer; font-size: .7rem; font-weight: 600; transition: all .15s; }
+    .btn-reset:hover { background: var(--red); color: #fff; }
+    .btn-install { padding: .28rem .65rem; background: var(--gold); border: none; color: #000; border-radius: 6px; cursor: pointer; font-size: .7rem; font-weight: 700; display: none; align-items: center; gap: .3rem; }
+    .btn-install.show { display: flex; }
+
+    @media (max-width: 480px) {
+      .cards-grid { grid-template-columns: 1fr 1fr; }
+      .logo-text small { display: none; }
+      .sticker-grid { grid-template-columns: repeat(4, 1fr); padding: .45rem; }
+    }
+    @media (min-width: 1200px) { .cards-grid { grid-template-columns: repeat(4, 1fr); } }
+  </style>
+</head>
+<body>
+
+<div class="sticky-top">
+  <header>
+    <div class="hdr">
+      <div class="logo">
+        <span class="logo-emoji">🏆</span>
+        <div class="logo-text">
+          <h1>Copa 2026</h1>
+          <small>Controle de Figurinhas</small>
+        </div>
+      </div>
+      <div class="overall">
+        <div class="prog-meta">
+          <span class="prog-label">Progresso Geral</span>
+          <span class="prog-val" id="overall-val">0 / 0</span>
+        </div>
+        <div class="prog-bar"><div class="prog-fill" id="overall-fill" style="width:0%"></div></div>
+      </div>
+    </div>
+  </header>
+  <nav><div class="nav-inner" id="nav"></div></nav>
+</div>
+
+<main id="main"></main>
+
+<div class="footer-bar">
+  <div class="footer-inner">
+    <div class="legend">
+      <div class="leg"><div class="dot have"></div><span id="s-have">0 tenho</span></div>
+      <div class="leg"><div class="dot dup"></div><span id="s-dup">0 repetidas</span></div>
+      <div class="leg"><div class="dot missing"></div><span id="s-miss">0 faltando</span></div>
+    </div>
+    <span class="hint">1× clique: tenho &nbsp;·&nbsp; 2× clique: repetida &nbsp;·&nbsp; 3× clique: faltando</span>
+    <div style="margin-left:auto;display:flex;gap:.4rem;align-items:center;">
+      <button class="btn-install" id="btn-install" onclick="installPWA()">⬇ Instalar App</button>
+      <button class="btn-reset" onclick="resetAll()">Resetar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function range(p, a, b) { return Array.from({length: b - a + 1}, (_, i) => `${p}${a + i}`); }
+
+const DATA = [
+  // Especial
+  { id:'INTRO', name:'Página Inicial',          group:'especial', flag:'🌟', stickers:['00'] },
+  { id:'FWC',   name:'FIFA World Cup History',   group:'especial', flag:'🏆', stickers: range('FWC',1,19) },
+  { id:'CC',    name:'Coca-Cola',                group:'especial', flag:'🥤', stickers: range('CC',1,14) },
+  // Grupo A
+  { id:'MEX', name:'México',         group:'A', flag:'🇲🇽', stickers: range('MEX',1,20) },
+  { id:'RSA', name:'África do Sul',  group:'A', flag:'🇿🇦', stickers: range('RSA',1,20) },
+  { id:'KOR', name:'Coreia do Sul',  group:'A', flag:'🇰🇷', stickers: range('KOR',1,20) },
+  { id:'CZE', name:'Rep. Tcheca',    group:'A', flag:'🇨🇿', stickers: range('CZE',1,20) },
+  // Grupo B
+  { id:'CAN', name:'Canadá',  group:'B', flag:'🇨🇦', stickers: range('CAN',1,20) },
+  { id:'BIH', name:'Bósnia',  group:'B', flag:'🇧🇦', stickers: range('BIH',1,20) },
+  { id:'QAT', name:'Catar',   group:'B', flag:'🇶🇦', stickers: range('QAT',1,20) },
+  { id:'SUI', name:'Suíça',   group:'B', flag:'🇨🇭', stickers: range('SUI',1,20) },
+  // Grupo C
+  { id:'BRA', name:'Brasil',   group:'C', flag:'🇧🇷', stickers: range('BRA',1,20) },
+  { id:'MAR', name:'Marrocos', group:'C', flag:'🇲🇦', stickers: range('MAR',1,20) },
+  { id:'HAI', name:'Haiti',    group:'C', flag:'🇭🇹', stickers: range('HAI',1,20) },
+  { id:'SCO', name:'Escócia',  group:'C', flag:'🏴󠁧󠁢󠁳󠁣󠁴󠁿', stickers: range('SCO',1,20) },
+  // Grupo D
+  { id:'USA', name:'Estados Unidos', group:'D', flag:'🇺🇸', stickers: range('USA',1,20) },
+  { id:'PAR', name:'Paraguai',       group:'D', flag:'🇵🇾', stickers: range('PAR',1,20) },
+  { id:'AUS', name:'Austrália',      group:'D', flag:'🇦🇺', stickers: range('AUS',1,20) },
+  { id:'TUR', name:'Turquia',        group:'D', flag:'🇹🇷', stickers: range('TUR',1,20) },
+  // Grupo E
+  { id:'GER', name:'Alemanha',        group:'E', flag:'🇩🇪', stickers: range('GER',1,20) },
+  { id:'CUW', name:'Curaçao',         group:'E', flag:'🇨🇼', stickers: range('CUW',1,20) },
+  { id:'CIV', name:'Costa do Marfim', group:'E', flag:'🇨🇮', stickers: range('CIV',1,20) },
+  { id:'ECU', name:'Equador',         group:'E', flag:'🇪🇨', stickers: range('ECU',1,20) },
+  // Grupo F
+  { id:'NED', name:'Holanda', group:'F', flag:'🇳🇱', stickers: range('NED',1,20) },
+  { id:'JPN', name:'Japão',   group:'F', flag:'🇯🇵', stickers: range('JPN',1,20) },
+  { id:'SWE', name:'Suécia',  group:'F', flag:'🇸🇪', stickers: range('SWE',1,20) },
+  { id:'TUN', name:'Tunísia', group:'F', flag:'🇹🇳', stickers: range('TUN',1,20) },
+  // Grupo G
+  { id:'BEL', name:'Bélgica',      group:'G', flag:'🇧🇪', stickers: range('BEL',1,20) },
+  { id:'EGY', name:'Egito',        group:'G', flag:'🇪🇬', stickers: range('EGY',1,20) },
+  { id:'IRN', name:'Irã',          group:'G', flag:'🇮🇷', stickers: range('IRN',1,20) },
+  { id:'NZL', name:'Nova Zelândia',group:'G', flag:'🇳🇿', stickers: range('NZL',1,20) },
+  // Grupo H
+  { id:'ESP', name:'Espanha',        group:'H', flag:'🇪🇸', stickers: range('ESP',1,20) },
+  { id:'CPV', name:'Cabo Verde',     group:'H', flag:'🇨🇻', stickers: range('CPV',1,20) },
+  { id:'KSA', name:'Arábia Saudita', group:'H', flag:'🇸🇦', stickers: range('KSA',1,20) },
+  { id:'URU', name:'Uruguai',        group:'H', flag:'🇺🇾', stickers: range('URU',1,20) },
+  // Grupo I
+  { id:'FRA', name:'França',   group:'I', flag:'🇫🇷', stickers: range('FRA',1,20) },
+  { id:'SEN', name:'Senegal',  group:'I', flag:'🇸🇳', stickers: range('SEN',1,20) },
+  { id:'IRQ', name:'Iraque',   group:'I', flag:'🇮🇶', stickers: range('IRQ',1,20) },
+  { id:'NOR', name:'Noruega',  group:'I', flag:'🇳🇴', stickers: range('NOR',1,20) },
+  // Grupo J
+  { id:'ARG', name:'Argentina', group:'J', flag:'🇦🇷', stickers: range('ARG',1,20) },
+  { id:'ALG', name:'Argélia',   group:'J', flag:'🇩🇿', stickers: range('ALG',1,20) },
+  { id:'AUT', name:'Áustria',   group:'J', flag:'🇦🇹', stickers: range('AUT',1,20) },
+  { id:'JOR', name:'Jordânia',  group:'J', flag:'🇯🇴', stickers: range('JOR',1,20) },
+  // Grupo K
+  { id:'POR', name:'Portugal',     group:'K', flag:'🇵🇹', stickers: range('POR',1,20) },
+  { id:'COD', name:'Congo',        group:'K', flag:'🇨🇩', stickers: range('COD',1,20) },
+  { id:'UZB', name:'Uzbequistão',  group:'K', flag:'🇺🇿', stickers: range('UZB',1,20) },
+  { id:'COL', name:'Colômbia',     group:'K', flag:'🇨🇴', stickers: range('COL',1,20) },
+  // Grupo L
+  { id:'ENG', name:'Inglaterra', group:'L', flag:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', stickers: range('ENG',1,20) },
+  { id:'CRO', name:'Croácia',    group:'L', flag:'🇭🇷', stickers: range('CRO',1,20) },
+  { id:'GHA', name:'Gana',       group:'L', flag:'🇬🇭', stickers: range('GHA',1,20) },
+  { id:'PAN', name:'Panamá',     group:'L', flag:'🇵🇦', stickers: range('PAN',1,20) },
+];
+
+const GROUPS = ['A','B','C','D','E','F','G','H','I','J','K','L'];
+const TABS = [
+  { id:'todos',    label:'Todos' },
+  { id:'especial', label:'✨ Especial' },
+  ...GROUPS.map(g => ({ id: g, label: `Grupo ${g}` }))
+];
+
+const KEY = 'copa2026_v1';
+let state = {};
+let filter = 'todos';
+
+function load() { try { state = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch {} }
+function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
+function st(id) { return state[id] || 0; }
+function cycle(id) { state[id] = (st(id) + 1) % 3; save(); }
+
+// ── Render ────────────────────────────────────────────
+
+function renderNav() {
+  document.getElementById('nav').innerHTML = TABS.map(t =>
+    `<button class="tab${t.id === filter ? ' active' : ''}" onclick="setFilter('${t.id}')">${t.label}</button>`
+  ).join('');
+}
+
+function renderMain() {
+  const main = document.getElementById('main');
+  if (filter === 'todos') {
+    let html = renderGroup('especial', '✨', 'Especiais', DATA.filter(d => d.group === 'especial'));
+    for (const g of GROUPS)
+      html += renderGroup(g, g, `Grupo ${g}`, DATA.filter(d => d.group === g));
+    main.innerHTML = html;
+  } else if (filter === 'especial') {
+    main.innerHTML = renderGroup('especial', '✨', 'Especiais', DATA.filter(d => d.group === 'especial'));
+  } else {
+    main.innerHTML = renderGroup(filter, filter, `Grupo ${filter}`, DATA.filter(d => d.group === filter));
+  }
+  updateStats();
+}
+
+function renderGroup(id, badge, title, items) {
+  const total = items.reduce((a, x) => a + x.stickers.length, 0);
+  const have  = items.reduce((a, x) => a + x.stickers.filter(s => st(s) > 0).length, 0);
+  return `
+    <div class="group-section" id="gs-${id}">
+      <div class="group-heading">
+        <div class="group-badge">${badge}</div>
+        <span class="group-name">${title}</span>
+        <span class="group-stats" id="gstat-${id}">${have}/${total}</span>
+      </div>
+      <div class="cards-grid">${items.map(renderCard).join('')}</div>
+    </div>`;
+}
+
+function renderCard(item) {
+  const total = item.stickers.length;
+  const have  = item.stickers.filter(s => st(s) > 0).length;
+  const pct   = total ? (have / total * 100) : 0;
+  const done  = have === total;
+  const wide  = item.stickers.length !== 20;
+  const btns  = item.stickers.map(s => {
+    const v = st(s), cls = v === 0 ? 'missing' : v === 1 ? 'have' : 'dup';
+    return `<button class="s ${cls}" data-id="${s}" onclick="tapS(this)">${s}</button>`;
+  }).join('');
+  return `
+    <div class="card${done ? ' complete' : ''}" id="card-${item.id}">
+      <div class="card-head">
+        <span class="flag">${item.flag}</span>
+        <span class="card-name">${item.name}</span>
+        <span class="card-count${done ? ' done' : ''}" id="cnt-${item.id}">${have}/${total}</span>
+      </div>
+      <div class="mini-bar"><div class="mini-bar-fill" id="bar-${item.id}" style="width:${pct.toFixed(1)}%"></div></div>
+      <div class="sticker-grid${wide ? ' wide' : ''}">${btns}</div>
+    </div>`;
+}
+
+// ── Interactions ──────────────────────────────────────
+
+function tapS(btn) {
+  const id = btn.dataset.id;
+  cycle(id);
+  const v = st(id);
+  btn.className = 's ' + (v === 0 ? 'missing' : v === 1 ? 'have' : 'dup');
+  const cardEl = btn.closest('.card');
+  updateCard(cardEl);
+  updateStats();
+}
+
+function updateCard(cardEl) {
+  const id    = cardEl.id.replace('card-', '');
+  const btns  = cardEl.querySelectorAll('.s');
+  const total = btns.length;
+  const have  = [...btns].filter(b => !b.classList.contains('missing')).length;
+  const pct   = total ? (have / total * 100) : 0;
+  const done  = have === total;
+
+  cardEl.classList.toggle('complete', done);
+  const cnt = document.getElementById(`cnt-${id}`);
+  if (cnt) { cnt.textContent = `${have}/${total}`; cnt.className = `card-count${done ? ' done' : ''}`; }
+  const bar = document.getElementById(`bar-${id}`);
+  if (bar) bar.style.width = `${pct.toFixed(1)}%`;
+
+  const gs = cardEl.closest('.group-section');
+  if (gs) {
+    const gsId  = gs.id.replace('gs-', '');
+    const all   = gs.querySelectorAll('.s');
+    const gHave = [...all].filter(b => !b.classList.contains('missing')).length;
+    const gStat = document.getElementById(`gstat-${gsId}`);
+    if (gStat) gStat.textContent = `${gHave}/${all.length}`;
+  }
+}
+
+function updateStats() {
+  let have = 0, dup = 0, miss = 0;
+  for (const item of DATA)
+    for (const s of item.stickers) {
+      const v = st(s);
+      if (v === 1) have++; else if (v === 2) dup++; else miss++;
+    }
+  const total     = have + dup + miss;
+  const collected = have + dup;
+  const pct       = total ? (collected / total * 100).toFixed(1) : 0;
+  document.getElementById('overall-val').textContent = `${collected} / ${total} (${pct}%)`;
+  document.getElementById('overall-fill').style.width = `${pct}%`;
+  document.getElementById('s-have').textContent = `${have} tenho`;
+  document.getElementById('s-dup').textContent  = `${dup} repetidas`;
+  document.getElementById('s-miss').textContent = `${miss} faltando`;
+}
+
+function setFilter(f) { filter = f; renderNav(); renderMain(); }
+
+function resetAll() {
+  if (confirm('Resetar todo o progresso? Essa ação não pode ser desfeita.')) {
+    state = {}; save(); renderMain();
+  }
+}
+
+// ── Init ──────────────────────────────────────────────
+load();
+renderNav();
+renderMain();
+
+// ── PWA ───────────────────────────────────────────────
+let deferredPrompt = null;
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('btn-install').classList.add('show');
+});
+
+window.addEventListener('appinstalled', () => {
+  deferredPrompt = null;
+  document.getElementById('btn-install').classList.remove('show');
+});
+
+function installPWA() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(() => { deferredPrompt = null; });
+}
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
